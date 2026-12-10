@@ -4,9 +4,12 @@ name: lint
 # main. Fast, free, and catches style drift before a human
 # reviewer has to. Two jobs:
 #
-#   clang-format-check : Required — fails the build if any
-#                        ioav/*.{h,cc} file would change under
-#                        the repo's .clang-format rules.
+#   clang-format-check : Advisory (continue-on-error) — reports
+#                        every ioav/*.{h,cc} file that would change
+#                        under the repo's .clang-format rules. Not
+#                        enforced in this release: the sources are
+#                        kept byte-identical to the build that
+#                        produced the published dataset.
 #
 #   clang-tidy-pr      : Advisory (continue-on-error) — runs
 #                        clang-tidy on files changed in the
@@ -35,6 +38,7 @@ jobs:
     name: clang-format
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4

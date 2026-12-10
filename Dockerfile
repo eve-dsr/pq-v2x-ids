@@ -22,8 +22,8 @@
 # ── Stage 1: Builder ──────────────────────────────────────────
 FROM ubuntu:22.04 AS builder
 
-ARG LIBOQS_VERSION=0.10.1
-ARG LIBOQS_KEM=KEM_kyber_768
+ARG LIBOQS_VERSION=0.16.0
+ARG LIBOQS_KEM=KEM_ml_kem_768
 ARG DEBIAN_FRONTEND=noninteractive
 
 # System build dependencies

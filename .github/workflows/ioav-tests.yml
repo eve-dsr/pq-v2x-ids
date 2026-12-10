@@ -73,7 +73,7 @@ env:
   # End of Phase 6: 356 cases / 58185 assertions.
   # Pentest: 27 cases. Gate set to 355 with 1-case headroom.
   MIN_TEST_CASES: 355
-  LIBOQS_VERSION: "0.10.1"
+  LIBOQS_VERSION: "0.16.0"
   LIBOQS_PREFIX: ${{ github.workspace }}/liboqs-install
 
 jobs:
@@ -103,7 +103,7 @@ jobs:
           # Phase 1 completion swap from kyber_1024 → kyber_768
           # invalidates the stale cache and rebuilds with the
           # right KEM.
-          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-kyber768
+          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-mlkem768
 
       - name: Build & install liboqs (pinned)
         if: steps.cache-liboqs.outputs.cache-hit != 'true'
@@ -119,7 +119,7 @@ jobs:
           cmake -GNinja -DOQS_USE_OPENSSL=ON \
                 -DCMAKE_INSTALL_PREFIX="$LIBOQS_PREFIX" \
                 -DOQS_BUILD_ONLY_LIB=ON \
-                -DOQS_MINIMAL_BUILD="KEM_kyber_768" ..
+                -DOQS_MINIMAL_BUILD="KEM_ml_kem_768" ..
           ninja
           ninja install
 
@@ -172,7 +172,7 @@ jobs:
           # Phase 1 completion swap from kyber_1024 → kyber_768
           # invalidates the stale cache and rebuilds with the
           # right KEM.
-          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-kyber768
+          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-mlkem768
 
       - name: Build & install liboqs (pinned)
         if: steps.cache-liboqs.outputs.cache-hit != 'true'
@@ -188,7 +188,7 @@ jobs:
           cmake -GNinja -DOQS_USE_OPENSSL=ON \
                 -DCMAKE_INSTALL_PREFIX="$LIBOQS_PREFIX" \
                 -DOQS_BUILD_ONLY_LIB=ON \
-                -DOQS_MINIMAL_BUILD="KEM_kyber_768" ..
+                -DOQS_MINIMAL_BUILD="KEM_ml_kem_768" ..
           ninja
           ninja install
 
@@ -218,7 +218,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.LIBOQS_PREFIX }}
-          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-kyber768
+          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-mlkem768
 
       - name: Build & install liboqs (pinned)
         if: steps.cache-liboqs.outputs.cache-hit != 'true'
@@ -233,7 +233,7 @@ jobs:
           cmake -GNinja -DOQS_USE_OPENSSL=ON \
                 -DCMAKE_INSTALL_PREFIX="$LIBOQS_PREFIX" \
                 -DOQS_BUILD_ONLY_LIB=ON \
-                -DOQS_MINIMAL_BUILD="KEM_kyber_768" ..
+                -DOQS_MINIMAL_BUILD="KEM_ml_kem_768" ..
           ninja
           ninja install
 

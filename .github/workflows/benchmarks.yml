@@ -11,7 +11,7 @@ on:
     - cron: '0 6 * * 1'  # Weekly Monday 06:00 UTC
 
 env:
-  LIBOQS_VERSION: "0.10.1"
+  LIBOQS_VERSION: "0.16.0"
   LIBOQS_PREFIX: ${{ github.workspace }}/liboqs-install
 
 jobs:
@@ -35,7 +35,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.LIBOQS_PREFIX }}
-          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-kyber768
+          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-mlkem768
 
       - name: Build & install liboqs (pinned)
         if: steps.cache-liboqs.outputs.cache-hit != 'true'
@@ -50,7 +50,7 @@ jobs:
           cmake -GNinja -DOQS_USE_OPENSSL=ON \
                 -DCMAKE_INSTALL_PREFIX="$LIBOQS_PREFIX" \
                 -DOQS_BUILD_ONLY_LIB=ON \
-                -DOQS_MINIMAL_BUILD="KEM_kyber_768" ..
+                -DOQS_MINIMAL_BUILD="KEM_ml_kem_768" ..
           ninja
           ninja install
 
