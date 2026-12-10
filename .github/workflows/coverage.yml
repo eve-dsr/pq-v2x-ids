@@ -89,6 +89,7 @@ jobs:
         run: |
           # --ignore-errors inconsistent: gcc reports lambda bodies as executed
           # while the lambda function itself counts 0 hits; lcov 2 rejects that.
+          # unused: generated *_m.* message files are not in the repository.
           lcov --capture --directory . \
                --output-file /tmp/ioav-coverage.info \
                --rc lcov_branch_coverage=1 \
@@ -98,7 +99,7 @@ jobs:
                '*/tests/*' '*/messages/*_m.*' '*/subprojects/*' \
                --output-file /tmp/ioav-coverage-filtered.info \
                --rc lcov_branch_coverage=1 \
-               --ignore-errors inconsistent
+               --ignore-errors inconsistent,unused
           lcov --list /tmp/ioav-coverage-filtered.info \
                --rc lcov_branch_coverage=1 \
                --ignore-errors inconsistent
