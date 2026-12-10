@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ioav-sim.fullname" . }}-config
+  labels:
+    {{- include "ioav-sim.labels" . | nindent 4 }}
+data:
+  omnetpp-override.ini: |
+    [General]
+    sim-time-limit = {{ .Values.simulation.simTimeLimit }}
+
+    *.node[*].appl.attackProbability = {{ .Values.simulation.attackProbability }}
+    *.node[*].appl.minTrustPhase = {{ .Values.simulation.minTrustPhase }}
+    *.node[*].appl.maxTrustPhase = {{ .Values.simulation.maxTrustPhase }}
+    *.node[*].appl.replayWindowSeconds = {{ .Values.simulation.replayWindowSeconds }}
+    *.node[*].appl.replayMaxEntries = {{ .Values.simulation.replayMaxEntries }}
+    *.node[*].appl.metricsPath = "{{ .Values.metrics.vehiclePath }}"
+
+    *.rsu[*].appl.dbPath = "{{ .Values.database.path }}"
+    *.rsu[*].appl.enableReplayCheck = {{ .Values.simulation.enableReplayCheck }}
+    *.rsu[*].appl.certDefaultValiditySeconds = {{ .Values.simulation.certValiditySeconds }}
+    *.rsu[*].appl.defaultSspBitmask = {{ .Values.simulation.defaultSspBitmask }}
+    *.rsu[*].appl.replayWindowSeconds = {{ .Values.simulation.replayWindowSeconds }}
+    *.rsu[*].appl.replayMaxEntries = {{ .Values.simulation.replayMaxEntries }}
+    *.rsu[*].appl.metricsPath = "{{ .Values.metrics.rsuPath }}"

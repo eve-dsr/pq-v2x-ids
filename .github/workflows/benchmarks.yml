@@ -1,0 +1,81 @@
+# Phase 4 Step 6: Crypto & IDS benchmark suite
+#
+# Advisory — benchmark results are informational, not blocking.
+# Runs on manual trigger and weekly schedule (not every push).
+
+name: benchmarks
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'  # Weekly Monday 06:00 UTC
+
+env:
+  LIBOQS_VERSION: "0.10.1"
+  LIBOQS_PREFIX: ${{ github.workspace }}/liboqs-install
+
+jobs:
+  bench:
+    name: Performance benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies (with cache)
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: build-essential libssl-dev libsqlite3-dev cmake ninja-build
+          version: 2.0
+
+      - name: Cache liboqs install
+        id: cache-liboqs
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LIBOQS_PREFIX }}
+          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-kyber768
+
+      - name: Build & install liboqs (pinned)
+        if: steps.cache-liboqs.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$LIBOQS_VERSION" \
+              https://github.com/open-quantum-safe/liboqs.git /tmp/liboqs
+          cd /tmp/liboqs
+          git describe --tags --exact-match HEAD || \
+              { echo "::error::liboqs checkout is not at $LIBOQS_VERSION"; exit 1; }
+          mkdir build && cd build
+          cmake -GNinja -DOQS_USE_OPENSSL=ON \
+                -DCMAKE_INSTALL_PREFIX="$LIBOQS_PREFIX" \
+                -DOQS_BUILD_ONLY_LIB=ON \
+                -DOQS_MINIMAL_BUILD="KEM_kyber_768" ..
+          ninja
+          ninja install
+
+      - name: Build benchmark binaries
+        working-directory: src/veins/modules/application/ioav/tests
+        run: |
+          make -j"$(nproc)" LIBOQS_PREFIX="$LIBOQS_PREFIX"
+          make build-bench LIBOQS_PREFIX="$LIBOQS_PREFIX"
+          make build-bench-ids LIBOQS_PREFIX="$LIBOQS_PREFIX"
+
+      - name: Run crypto benchmarks
+        working-directory: src/veins/modules/application/ioav/tests
+        run: |
+          make bench LIBOQS_PREFIX="$LIBOQS_PREFIX" 2>&1 | tee /tmp/bench-crypto.txt
+
+      - name: Run IDS benchmarks
+        working-directory: src/veins/modules/application/ioav/tests
+        run: |
+          make bench-ids LIBOQS_PREFIX="$LIBOQS_PREFIX" 2>&1 | tee /tmp/bench-ids.txt
+
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: |
+            /tmp/bench-crypto.txt
+            /tmp/bench-ids.txt
+          retention-days: 90

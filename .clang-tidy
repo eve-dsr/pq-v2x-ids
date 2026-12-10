@@ -1,0 +1,60 @@
+---
+# Phase 2 Step 11: clang-tidy config for the ioav module.
+#
+# Advisory for the first 30 days — CI runs it on every PR
+# with `continue-on-error: true` so it never blocks a merge
+# while the existing codebase is brought into compliance.
+# Promote to required once the count of outstanding warnings
+# drops below a threshold agreed in a follow-up commit.
+#
+# Enabled check families
+# ----------------------
+#   bugprone-*            : latent defect families
+#   performance-*         : unnecessary copies, inefficient
+#                           string ops, etc.
+#   modernize-*           : C++17 idiom nudges
+#   cppcoreguidelines-pro-bounds-*
+#                         : pointer arithmetic + array index
+#                           bounds warnings (important for
+#                           the crypto layer)
+#   cert-*                : CERT secure-coding standards,
+#                           particularly useful for the
+#                           OpenSSL call surfaces
+#   security-*            : general security checks
+#
+# Disabled checks
+# ---------------
+#   modernize-use-trailing-return-type : stylistic, noisy
+#   readability-identifier-length      : too many false
+#                                         positives on short
+#                                         loop variables
+#   cppcoreguidelines-avoid-magic-numbers
+#                                      : IdsConfig constants
+#                                         read as magic; pointless
+#                                         to rewrite
+#   readability-magic-numbers         : same as above
+
+Checks: >
+    bugprone-*,
+    performance-*,
+    modernize-*,
+    cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+    cppcoreguidelines-pro-bounds-constant-array-index,
+    cert-*,
+    security-*,
+    -modernize-use-trailing-return-type,
+    -readability-identifier-length,
+    -cppcoreguidelines-avoid-magic-numbers,
+    -readability-magic-numbers,
+    -modernize-use-nodiscard,
+    -modernize-avoid-c-arrays,
+    -cert-err58-cpp
+
+# Treat these as warnings for the advisory phase. Flip to
+# WarningsAsErrors once the baseline is clean.
+WarningsAsErrors: ''
+
+HeaderFilterRegex: 'src/veins/modules/application/ioav/.*\.h$'
+
+FormatStyle: file
+...

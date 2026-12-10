@@ -1,0 +1,35 @@
+# Phase 4 Step 7: Docker Compose for IOAV test/bench/pentest
+#
+# Usage:
+#   docker compose run tests              # unit tests
+#   docker compose run pentest            # security pentest
+#   docker compose run bench              # crypto benchmarks
+#   docker compose run bench-ids          # IDS benchmarks
+
+services:
+  tests:
+    build:
+      context: .
+      target: test-runner
+    command: ["--reporter=compact"]
+
+  pentest:
+    build:
+      context: .
+      target: test-runner
+    entrypoint: ["/opt/ioav/bin/ioav_pentest"]
+    command: ["--reporter=compact"]
+
+  bench:
+    build:
+      context: .
+      target: test-runner
+    entrypoint: ["/opt/ioav/bin/ioav_bench"]
+    command: ["--benchmark-samples=100"]
+
+  bench-ids:
+    build:
+      context: .
+      target: test-runner
+    entrypoint: ["/opt/ioav/bin/ioav_bench_ids"]
+    command: ["--benchmark-samples=50"]

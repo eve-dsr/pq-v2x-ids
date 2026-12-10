@@ -1,0 +1,18 @@
+<root>
+    <!-- Alpha sensitivity sweep (WP3) — alpha=2.5 (light urban LOS). -->
+    <AnalogueModels>
+        <AnalogueModel type="TwoRayInterferenceModel">
+            <parameter name="DielectricConstant" type="double" value="1.02"/>
+        </AnalogueModel>
+        <AnalogueModel type="NakagamiFading">
+            <parameter name="constM" type="bool" value="true"/>
+            <parameter name="m" type="double" value="3.0"/>
+        </AnalogueModel>
+        <AnalogueModel type="SimplePathlossModel" thresholding="true">
+            <parameter name="alpha" type="double" value="2.5"/>
+        </AnalogueModel>
+    </AnalogueModels>
+    <Decider type="Decider80211p">
+        <parameter name="centerFrequency" type="double" value="5.890e9"/>
+    </Decider>
+</root>

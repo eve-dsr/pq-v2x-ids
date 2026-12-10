@@ -1,0 +1,20 @@
+# Third-party libraries for the IoAV modules (OpenSSL 3, liboqs, SQLite).
+# Linux (original server build): liboqs under $(HOME)/local, OSG visualizer on.
+# macOS (Homebrew): keg-only prefixes under /opt/homebrew/opt, no OSG.
+ifeq ($(shell uname -s),Darwin)
+  BREW_PREFIX    ?= /opt/homebrew
+  LIBOQS_PREFIX  ?= $(BREW_PREFIX)/opt/liboqs
+  OPENSSL_PREFIX ?= $(BREW_PREFIX)/opt/openssl@3
+  SQLITE_PREFIX  ?= $(BREW_PREFIX)/opt/sqlite
+  INCLUDE_PATH += -I$(LIBOQS_PREFIX)/include -I$(OPENSSL_PREFIX)/include -I$(SQLITE_PREFIX)/include
+  LIBS += -L$(LIBOQS_PREFIX)/lib -L$(OPENSSL_PREFIX)/lib -L$(SQLITE_PREFIX)/lib -loqs -lsqlite3 -lssl -lcrypto
+  LDFLAGS += -Wl,-headerpad_max_install_names
+else
+  LIBOQS_PREFIX ?= $(HOME)/local
+  INCLUDE_PATH += -I$(LIBOQS_PREFIX)/include
+  LIBS += -L$(LIBOQS_PREFIX)/lib -loqs -lsqlite3 -losg -lssl -lcrypto
+  WITH_OSG = yes
+endif
+
+# The IoAV modules use C++17 (std::optional/std::variant); OMNeT++ 6.0 defaults to C++14.
+COPTS += -std=c++17

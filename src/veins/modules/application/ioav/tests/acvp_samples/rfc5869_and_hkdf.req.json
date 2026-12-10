@@ -1,0 +1,49 @@
+{
+  "vsId": 2002,
+  "algorithm": "KDA",
+  "mode": "HKDF",
+  "revision": "Sp800-56Cr2",
+  "__comment": "Local regression sample for KDA-HKDF harness path (SP 800-56Cr2 / draft-hammett). Single-expansion AFT only. Empty partyId+ephemeralData keeps FixedInfo = encodeLBE32(l) so the bridge test can be reproduced offline with a 4-byte info: `printf '%08x' <l>` → hex(big-endian).",
+  "testGroups": [
+    {
+      "tgId": 1,
+      "testType": "AFT",
+      "hmacAlg": "SHA2-256",
+      "fixedInfoPattern": "uPartyInfo||vPartyInfo||l",
+      "fixedInfoEncoding": "concatenation",
+      "tests": [
+        {
+          "tcId": 10,
+          "__comment": "SHA-256, l=336 bits (42 B OKM). FixedInfo = 00000150.",
+          "kdfParameter": {
+            "salt": "000102030405060708090a0b0c",
+            "z":    "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+            "l":    336
+          },
+          "fixedInfoPartyU": { "partyId": "", "ephemeralData": "" },
+          "fixedInfoPartyV": { "partyId": "", "ephemeralData": "" }
+        }
+      ]
+    },
+    {
+      "tgId": 2,
+      "testType": "AFT",
+      "hmacAlg": "SHA2-384",
+      "fixedInfoPattern": "uPartyInfo||vPartyInfo||l",
+      "fixedInfoEncoding": "concatenation",
+      "tests": [
+        {
+          "tcId": 20,
+          "__comment": "SHA-384, l=384 bits (48 B OKM). FixedInfo = 00000180.",
+          "kdfParameter": {
+            "salt": "00010203",
+            "z":    "0b0b0b0b0b0b0b0b",
+            "l":    384
+          },
+          "fixedInfoPartyU": { "partyId": "", "ephemeralData": "" },
+          "fixedInfoPartyV": { "partyId": "", "ephemeralData": "" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+.git
+out/
+doc/
+examples/veins/results/
+*.sca
+*.vec
+*.vci
+.cache/
+compile_commands.json
+.github/

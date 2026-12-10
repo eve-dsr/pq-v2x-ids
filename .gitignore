@@ -1,0 +1,156 @@
+src/Makefile
+src/*.so
+src/*.dll
+src/*.dylib
+src/**/*_m.h
+src/**/*_m.cc
+
+doc/doxy
+doc/neddoc
+
+/bin/veins_run
+
+/compile_commands.json
+/.cache/
+/out
+
+examples/**/results
+examples/**/.tkenvrc
+examples/**/.qtenvrc
+examples/**/.cmdenv-log
+examples/**/valgrind.out
+
+subprojects/veins_catch/compile_commands.json
+subprojects/veins_catch/.cache/
+subprojects/veins_catch/out
+subprojects/veins_catch/bin/veins_catch_run
+subprojects/veins_catch/src/*.dll
+subprojects/veins_catch/src/*.dylib
+subprojects/veins_catch/src/*.so
+subprojects/veins_catch/src/Makefile
+subprojects/veins_catch/src/veins_catch
+subprojects/veins_catch/src/veins_catch_dbg
+subprojects/veins_catch/src/veins_catch_sanitize
+
+subprojects/veins_inet3/src/Makefile
+subprojects/veins_inet3/src/*.so
+subprojects/veins_inet3/src/*.dll
+subprojects/veins_inet3/src/*.dylib
+subprojects/veins_inet3/src/**/*_m.h
+subprojects/veins_inet3/src/**/*_m.cc
+subprojects/veins_inet3/compile_commands.json
+subprojects/veins_inet3/.cache/
+subprojects/veins_inet3/out
+subprojects/veins_inet3/bin/veins_inet_run
+subprojects/veins_inet3/examples/**/results
+subprojects/veins_inet3/examples/**/.tkenvrc
+subprojects/veins_inet3/examples/**/.qtenvrc
+subprojects/veins_inet3/examples/**/.cmdenv-log
+subprojects/veins_inet3/examples/**/valgrind.out
+
+subprojects/veins_inet/src/Makefile
+subprojects/veins_inet/src/*.so
+subprojects/veins_inet/src/*.dll
+subprojects/veins_inet/src/*.dylib
+subprojects/veins_inet/src/**/*_m.h
+subprojects/veins_inet/src/**/*_m.cc
+subprojects/veins_inet/compile_commands.json
+subprojects/veins_inet/.cache/
+subprojects/veins_inet/out
+subprojects/veins_inet/bin/veins_inet_run
+subprojects/veins_inet/examples/**/results
+subprojects/veins_inet/examples/**/.tkenvrc
+subprojects/veins_inet/examples/**/.qtenvrc
+subprojects/veins_inet/examples/**/.cmdenv-log
+subprojects/veins_inet/examples/**/valgrind.out
+
+subprojects/veins_testsims/src/Makefile
+subprojects/veins_testsims/src/*.so
+subprojects/veins_testsims/src/*.dll
+subprojects/veins_testsims/src/*.dylib
+subprojects/veins_testsims/src/**/*_m.h
+subprojects/veins_testsims/src/**/*_m.cc
+subprojects/veins_testsims/compile_commands.json
+subprojects/veins_testsims/.cache/
+subprojects/veins_testsims/out
+subprojects/veins_testsims/bin/veins_testsims_run
+subprojects/veins_testsims/sim/**/results
+subprojects/veins_testsims/sim/**/veins-runall-output
+subprojects/veins_testsims/sim/**/.tkenvrc
+subprojects/veins_testsims/sim/**/.qtenvrc
+subprojects/veins_testsims/sim/**/.cmdenv-log
+subprojects/veins_testsims/sim/**/valgrind.out
+subprojects/veins_testsims/opp_tests/**/work
+
+# ============================================================
+# IOAV V2X security research additions
+# ============================================================
+
+# NIST credentials (private — NEVER commit)
+nist_credentials/
+
+# Large binary entropy samples (regenerate via collect_samples.sh)
+src/veins/modules/application/ioav/tests/entropy_assessment/*.bin
+src/veins/modules/application/ioav/tests/entropy_assessment/entropy_runs/
+src/veins/modules/application/ioav/tests/entropy_assessment/entropy_runs_project/
+src/veins/modules/application/ioav/tests/entropy_assessment/entropy_*_*.log
+src/veins/modules/application/ioav/tests/nist_sts/*.bin
+src/veins/modules/application/ioav/tests/nist_sts/sts/
+src/veins/modules/application/ioav/tests/sp800_22/sts/
+
+# Test runner build artefacts
+src/veins/modules/application/ioav/tests/build/
+src/veins/modules/application/ioav/tests/bin/
+
+# ACVP submission state (re-runnable; tsId-specific responses)
+src/veins/modules/application/ioav/tests/acvts_client/.tokens/
+src/veins/modules/application/ioav/tests/acvts_client/state/
+src/veins/modules/application/ioav/tests/acvts_client/*.token
+
+# Local Overleaf / IDE cruft
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# LaTeX build artefacts
+src/veins/modules/application/ioav/paper/*.aux
+src/veins/modules/application/ioav/paper/*.log
+src/veins/modules/application/ioav/paper/*.out
+src/veins/modules/application/ioav/paper/*.toc
+src/veins/modules/application/ioav/paper/*.bbl
+src/veins/modules/application/ioav/paper/*.blg
+src/veins/modules/application/ioav/paper/*.synctex.gz
+src/veins/modules/application/ioav/paper/*.fdb_latexmk
+src/veins/modules/application/ioav/paper/*.fls
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Claude / agent metadata
+.claude/
+
+# Local sumo-launchd log location
+tmp/
+
+# Temporary smoke-test logs
+/tmp/sim*.log
+
+# --- release: never commit these ---
+nist_credentials/
+*.key
+*.pem
+.env
+manuscripts/
+examples/**/results*/
+*.bin
+*.db
+*.db-wal
+*.db-shm
+*.sca
+*.vec
+*.vci
+__pycache__/
+.claude/

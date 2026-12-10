@@ -1,0 +1,40 @@
+# Job runs the test-runner image (unit tests + pentest).
+#
+# The full OMNeT++/SUMO simulation is NOT containerized — it requires
+# interactive license acceptance and a complex build chain. See
+# docs/runbook.md for full simulation instructions. This Job validates
+# the security module's correctness inside K8s.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "ioav-sim.fullname" . }}
+  labels:
+    {{- include "ioav-sim.labels" . | nindent 4 }}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        {{- include "ioav-sim.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: tests
+          image: "{{ .Values.testRunner.image.repository }}:{{ .Values.testRunner.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/opt/ioav/bin/ioav_tests"]
+          args: ["--reporter=compact"]
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- if .Values.persistence.enabled }}
+          volumeMounts:
+            - name: results
+              mountPath: /data/results
+          {{- end }}
+      {{- if .Values.persistence.enabled }}
+      volumes:
+        - name: results
+          persistentVolumeClaim:
+            claimName: {{ include "ioav-sim.fullname" . }}-results
+      {{- end }}

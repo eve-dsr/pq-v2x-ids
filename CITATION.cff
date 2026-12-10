@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article (reference to be added on publication) and the dataset."
+type: software
+title: "Post-Quantum Hybrid Key Establishment and Semantic Intrusion Detection for V2X Communications: simulator code"
+authors:
+  - given-names: Akula
+    family-names: Sandeep
+    affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
+  - given-names: Harrison
+    family-names: Kurunathan
+    affiliation: "CISTER Research Centre, ISEP, Polytechnic of Porto, Porto, Portugal"
+  - given-names: Radha
+    family-names: Reddy
+    affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
+  - given-names: Krishnamoorthi
+    family-names: Makkithaya
+    affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
+  - given-names: Rajesh
+    family-names: Mahadeva
+    affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
+repository-code: "https://github.com/eve-dsr/pq-v2x-ids"
+license: GPL-2.0-or-later
+keywords:
+  - V2X security
+  - post-quantum cryptography
+  - ML-KEM
+  - intrusion detection
+  - Mahalanobis distance
+  - Veins
+  - OMNeT++
+  - SUMO

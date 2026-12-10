@@ -1,0 +1,40 @@
+# Phase 4 Step 10: Docker build validation
+#
+# Builds the test-runner Docker image and runs unit tests + pentest
+# inside the container. Triggers on Dockerfile changes and IOAV
+# code changes.
+
+name: docker
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - '.dockerignore'
+      - 'src/veins/modules/application/ioav/**'
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - '.dockerignore'
+  workflow_dispatch:
+
+jobs:
+  test-runner:
+    name: Build and test Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build test-runner image
+        run: docker build --target test-runner -t ioav-tests .
+
+      - name: Run unit tests in container
+        run: docker run --rm ioav-tests --reporter=compact
+
+      - name: Run pentest in container
+        run: docker run --rm --entrypoint /opt/ioav/bin/ioav_pentest ioav-tests --reporter=compact

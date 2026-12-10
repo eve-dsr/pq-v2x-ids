@@ -1,0 +1,33 @@
+{
+  "algorithm": "ACVP-AES-GCM",
+  "mode": "AFT",
+  "revision": "1.0",
+  "testGroups": [
+    {
+      "tests": [
+        {
+          "ct": "8FE4166D6D140E1D73",
+          "tag": "CF606D0DB39DAFA4B0099F5FD97E6488",
+          "tcId": 1
+        },
+        {
+          "ct": "0BA6D1AC",
+          "tag": "7B76EE24C899D2837DEBB14CED8B332F",
+          "tcId": 2
+        }
+      ],
+      "tgId": 1
+    },
+    {
+      "tests": [
+        {
+          "ct": "C961F67169",
+          "tag": "8BF6F43956D50C0780183BEE430CD90E",
+          "tcId": 3
+        }
+      ],
+      "tgId": 2
+    }
+  ],
+  "vsId": 1001
+}

@@ -1,0 +1,22 @@
+{{- if .Values.testRunner.enabled }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "ioav-sim.fullname" . }}-test
+  labels:
+    {{- include "ioav-sim.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  restartPolicy: Never
+  # Unit tests run first (initContainer); pentest runs second (main container).
+  # If unit tests fail, pentest never starts and the Pod reports failure.
+  initContainers:
+    - name: unit-tests
+      image: "{{ .Values.testRunner.image.repository }}:{{ .Values.testRunner.image.tag }}"
+      command: ["/opt/ioav/bin/ioav_tests", "--reporter=compact"]
+  containers:
+    - name: pentest
+      image: "{{ .Values.testRunner.image.repository }}:{{ .Values.testRunner.image.tag }}"
+      command: ["/opt/ioav/bin/ioav_pentest", "--reporter=compact"]
+{{- end }}

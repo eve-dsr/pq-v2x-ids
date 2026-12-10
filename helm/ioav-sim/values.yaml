@@ -1,0 +1,51 @@
+# Default values for ioav-sim Helm chart.
+# All simulation parameters are externalized here — no hardcoded
+# magic numbers in the templates.
+
+image:
+  repository: ioav-sim
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# ── Simulation parameters (map to .ned parameters) ────────────
+simulation:
+  simTimeLimit: "300s"
+  attackProbability: 0.70
+  minTrustPhase: 15.0
+  maxTrustPhase: 50.0
+  certValiditySeconds: 3600.0
+  defaultSspBitmask: 7
+  replayWindowSeconds: 5.0
+  replayMaxEntries: 1024
+  enableReplayCheck: true
+
+# ── Database ──────────────────────────────────────────────────
+database:
+  path: "/data/results/secure_rsu.db"
+
+# ── Metrics ───────────────────────────────────────────────────
+metrics:
+  vehiclePath: "/data/results/ioav_vehicle_metrics.prom"
+  rsuPath: "/data/results/ioav_rsu_metrics.prom"
+
+# ── Persistence (for results: SQLite, .prom, .sca, .vec) ─────
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""
+
+# ── Resources ─────────────────────────────────────────────────
+resources:
+  limits:
+    cpu: "2"
+    memory: "4Gi"
+  requests:
+    cpu: "1"
+    memory: "2Gi"
+
+# ── Test runner (unit tests in K8s) ───────────────────────────
+testRunner:
+  enabled: true
+  image:
+    repository: ioav-tests
+    tag: latest

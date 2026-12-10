@@ -1,0 +1,4 @@
+<routes>
+    <!-- This file is intentionally empty — all vehicles (V1-V6) are now in hitec.rou.xml -->
+    <!-- The attacker is selected dynamically at runtime via attackProbability -->
+</routes>

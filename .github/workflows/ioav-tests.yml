@@ -1,0 +1,242 @@
+# Ioav security/crypto unit tests
+#
+# Runs the standalone Catch2 test suite under
+# src/veins/modules/application/ioav/tests/ on every push and
+# PR. Two jobs:
+#   - tests:    plain build + run with a minimum-test-count guard
+#   - sanitize: rebuild with -fsanitize=address,undefined and run
+#
+# Zero OMNeT++/SUMO dependency — OpenSSL, SQLite3, and a C++17
+# compiler only. CI ~30s end to end when the apt cache is warm.
+
+name: ioav-tests
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'src/veins/modules/application/ioav/**'
+      - '.github/workflows/ioav-tests.yml'
+  pull_request:
+    paths:
+      - 'src/veins/modules/application/ioav/**'
+      - '.github/workflows/ioav-tests.yml'
+  workflow_dispatch:
+
+# Minimum test case count. Bumped as new tests land so a refactor
+# that deletes half the suite turns CI red instead of green.
+#
+# LIBOQS_VERSION is pinned because --branch main is a supply-chain
+# hazard (whoever pushes to upstream main runs code in our CI).
+# Update this deliberately and bump the cache key in lockstep.
+env:
+  # Phase 2 Steps 1-10 added 66 new unit tests:
+  #  - test_vehicle_identity.cc        (8)
+  #  - test_attacker_state_machine.cc (11)
+  #  - test_geo_witness.cc             (9)
+  #  - test_security_context.cc        (9)
+  #  - test_telemetry_engine.cc        (6)
+  #  - test_tls_handshake_manager.cc   (9)
+  #  - test_logger.cc                  (6)
+  #  - test_metrics_registry.cc        (8)
+  # End of Phase 2: 274 cases / 5963 assertions.
+  #
+  # Phase 3 — Harden adds the following new unit files:
+  #  - test_clock.cc            (FakeClock injection)
+  #  - test_cert_expiry.cc     (V2V cert validity window enforcement)
+  #  - test_l2_binding.cc       (cert-to-L2 binding)
+  #  - test_transcript.cc       (SHA-384 TLS Finished transcript)
+  #  - test_witness_auth.cc    (IEEE 1609.2 SignedData witness reports)
+  #  - test_replay_window.cc   (sliding-window replay guard)
+  # End of Phase 3: 333 cases / 57842 assertions.
+  #
+  # Phase 3b — Audit Remediation added 8 new test cases:
+  #  - test_cert_expiry.cc     +1 (inverted validity window)
+  #  - test_replay_window.cc   +2 (backward clock, degenerate config)
+  #  - test_metrics_integration.cc +2 (name uniqueness, serialize)
+  #  - test_ml_online_learning.cc  +3 (adapt, contamination, interval)
+  # End of Phase 3b: 341 cases / 57875 assertions. ASan clean.
+  #
+  # Phase 4 Step 1 — SQLite reliability hardening adds 6 tests:
+  #  - test_sqlite_logger.cc   +6 (WAL, transaction, flush, degraded, retval)
+  # End of Phase 4 Step 1: 347 cases / 58153 assertions. ASan clean.
+  #
+  # Phase 5 — All-phases audit remediation adds 8 unit tests:
+  #  - test_crypto_engine.cc   +5 (base64 edge cases, appendBigEndian64, CA verify)
+  #  - test_telemetry_engine.cc +3 (parameterized intervals, invalid clamp)
+  # End of Phase 5: 355 cases / 58178 assertions. ASan clean.
+  # Pentest: 25 cases (22 Phase 4 + 3 Phase 5). Separate binary.
+  #
+  # Phase 6 — Review remediation:
+  #  - test_ml_online_learning.cc +1 (PSD covariance blend property)
+  #  - pentest_attack_vectors.cc  +2 (hybrid downgrade, ML poisoning)
+  # End of Phase 6: 356 cases / 58185 assertions.
+  # Pentest: 27 cases. Gate set to 355 with 1-case headroom.
+  MIN_TEST_CASES: 355
+  LIBOQS_VERSION: "0.10.1"
+  LIBOQS_PREFIX: ${{ github.workspace }}/liboqs-install
+
+jobs:
+  tests:
+    name: Build & run unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies (with cache)
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: build-essential libssl-dev libsqlite3-dev cmake ninja-build
+          version: 2.0
+
+      - name: Cache liboqs install
+        id: cache-liboqs
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LIBOQS_PREFIX }}
+          # Version is IN the cache key so a bumped LIBOQS_VERSION
+          # forces a rebuild; the previous "liboqs-os-v1" stuck
+          # on whatever `main` happened to be when we first pushed.
+          # Cache key includes the minimal-build variant so the
+          # Phase 1 completion swap from kyber_1024 → kyber_768
+          # invalidates the stale cache and rebuilds with the
+          # right KEM.
+          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-kyber768
+
+      - name: Build & install liboqs (pinned)
+        if: steps.cache-liboqs.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$LIBOQS_VERSION" \
+              https://github.com/open-quantum-safe/liboqs.git /tmp/liboqs
+          cd /tmp/liboqs
+          # Double-check we landed on the tag we asked for.
+          git describe --tags --exact-match HEAD || \
+              { echo "::error::liboqs checkout is not at $LIBOQS_VERSION"; exit 1; }
+          mkdir build && cd build
+          cmake -GNinja -DOQS_USE_OPENSSL=ON \
+                -DCMAKE_INSTALL_PREFIX="$LIBOQS_PREFIX" \
+                -DOQS_BUILD_ONLY_LIB=ON \
+                -DOQS_MINIMAL_BUILD="KEM_kyber_768" ..
+          ninja
+          ninja install
+
+      - name: Build tests
+        working-directory: src/veins/modules/application/ioav/tests
+        run: make -j"$(nproc)" LIBOQS_PREFIX="$LIBOQS_PREFIX"
+
+      - name: Verify binary exists
+        working-directory: src/veins/modules/application/ioav/tests
+        run: test -x bin/ioav_tests
+
+      - name: Enforce minimum test case count
+        working-directory: src/veins/modules/application/ioav/tests
+        run: |
+          count=$(./bin/ioav_tests --list-tests 2>/dev/null \
+                  | tail -n 1 | awk '{print $1}')
+          echo "Detected $count test cases (minimum $MIN_TEST_CASES)"
+          if [ -z "$count" ] || [ "$count" -lt "$MIN_TEST_CASES" ]; then
+            echo "::error::Expected at least $MIN_TEST_CASES test cases, got $count"
+            exit 1
+          fi
+
+      - name: Run tests (compact reporter)
+        working-directory: src/veins/modules/application/ioav/tests
+        run: make run
+
+  sanitize:
+    name: AddressSanitizer + UBSan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies (with cache)
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: build-essential libssl-dev libsqlite3-dev cmake ninja-build
+          version: 2.0
+
+      - name: Cache liboqs install
+        id: cache-liboqs
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LIBOQS_PREFIX }}
+          # Version is IN the cache key so a bumped LIBOQS_VERSION
+          # forces a rebuild; the previous "liboqs-os-v1" stuck
+          # on whatever `main` happened to be when we first pushed.
+          # Cache key includes the minimal-build variant so the
+          # Phase 1 completion swap from kyber_1024 → kyber_768
+          # invalidates the stale cache and rebuilds with the
+          # right KEM.
+          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-kyber768
+
+      - name: Build & install liboqs (pinned)
+        if: steps.cache-liboqs.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$LIBOQS_VERSION" \
+              https://github.com/open-quantum-safe/liboqs.git /tmp/liboqs
+          cd /tmp/liboqs
+          # Double-check we landed on the tag we asked for.
+          git describe --tags --exact-match HEAD || \
+              { echo "::error::liboqs checkout is not at $LIBOQS_VERSION"; exit 1; }
+          mkdir build && cd build
+          cmake -GNinja -DOQS_USE_OPENSSL=ON \
+                -DCMAKE_INSTALL_PREFIX="$LIBOQS_PREFIX" \
+                -DOQS_BUILD_ONLY_LIB=ON \
+                -DOQS_MINIMAL_BUILD="KEM_kyber_768" ..
+          ninja
+          ninja install
+
+      - name: Build & run with ASan + UBSan
+        working-directory: src/veins/modules/application/ioav/tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: make asan LIBOQS_PREFIX="$LIBOQS_PREFIX"
+
+  pentest:
+    name: Security pentest harness
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies (with cache)
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: build-essential libssl-dev libsqlite3-dev cmake ninja-build
+          version: 2.0
+
+      - name: Cache liboqs install
+        id: cache-liboqs
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LIBOQS_PREFIX }}
+          key: liboqs-${{ runner.os }}-${{ env.LIBOQS_VERSION }}-kyber768
+
+      - name: Build & install liboqs (pinned)
+        if: steps.cache-liboqs.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$LIBOQS_VERSION" \
+              https://github.com/open-quantum-safe/liboqs.git /tmp/liboqs
+          cd /tmp/liboqs
+          git describe --tags --exact-match HEAD || \
+              { echo "::error::liboqs checkout is not at $LIBOQS_VERSION"; exit 1; }
+          mkdir build && cd build
+          cmake -GNinja -DOQS_USE_OPENSSL=ON \
+                -DCMAKE_INSTALL_PREFIX="$LIBOQS_PREFIX" \
+                -DOQS_BUILD_ONLY_LIB=ON \
+                -DOQS_MINIMAL_BUILD="KEM_kyber_768" ..
+          ninja
+          ninja install
+
+      - name: Build & run pentest suite
+        working-directory: src/veins/modules/application/ioav/tests
+        run: make pentest LIBOQS_PREFIX="$LIBOQS_PREFIX"

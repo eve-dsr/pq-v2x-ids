@@ -1,0 +1,25 @@
+{
+  "algorithm": "ML-KEM",
+  "mode": "encapDecap",
+  "revision": "FIPS203",
+  "testGroups": [
+    {
+      "tests": [
+        {
+          "k": "8EE9F66ABF0DB554703287032D598FCA71A93256DC9F109E9CF116F87F24A47D",
+          "tcId": 1
+        },
+        {
+          "k": "DD496E41772C2F875E507B77A6F31BFEDD7E1083A8725573A9B8A9548153654D",
+          "tcId": 2
+        },
+        {
+          "k": "79D17110A841B99E65A1F4023EC16516A5375B732D78651928EA59B55913F1C8",
+          "tcId": 3
+        }
+      ],
+      "tgId": 1
+    }
+  ],
+  "vsId": 9990003
+}

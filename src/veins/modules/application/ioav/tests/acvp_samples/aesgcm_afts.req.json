@@ -1,0 +1,51 @@
+{
+  "vsId": 1001,
+  "algorithm": "ACVP-AES-GCM",
+  "mode": "AFT",
+  "revision": "1.0",
+  "testGroups": [
+    {
+      "tgId": 1,
+      "direction": "encrypt",
+      "keyLen": 256,
+      "ivLen": 96,
+      "ptLen": 72,
+      "aadLen": 0,
+      "tagLen": 128,
+      "tests": [
+        {
+          "tcId": 1,
+          "key": "0000000000000000000000000000000000000000000000000000000000000000",
+          "iv":  "000000000000000000000000",
+          "pt":  "414356502074657374",
+          "aad": ""
+        },
+        {
+          "tcId": 2,
+          "key": "fedcba98765432100123456789abcdeffedcba98765432100123456789abcdef",
+          "iv":  "cafebabefacedbaddecaf888",
+          "pt":  "deadbeef",
+          "aad": ""
+        }
+      ]
+    },
+    {
+      "tgId": 2,
+      "direction": "encrypt",
+      "keyLen": 256,
+      "ivLen": 96,
+      "ptLen": 32,
+      "aadLen": 64,
+      "tagLen": 128,
+      "tests": [
+        {
+          "tcId": 3,
+          "key": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "iv":  "000102030405060708090a0b",
+          "pt":  "48656c6c6f",
+          "aad": "facefeed01020304"
+        }
+      ]
+    }
+  ]
+}

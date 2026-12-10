@@ -1,0 +1,50 @@
+{
+  "_comment": [
+    "Offline ACVP ML-KEM KeyGen sample (AFT).",
+    "",
+    "Mirrors the shape returned by NIST ACVTS-Server for an",
+    "algorithm=ML-KEM, mode=keyGen, revision=FIPS203 vector set.",
+    "Each test supplies two 32-byte seed fields (d, z); the harness",
+    "concatenates them (d||z, 64 bytes) and passes as coins to",
+    "OQS_KEM_ml_kem_768_keypair_derand() per FIPS 203 Alg 17.",
+    "",
+    "This file exercises the harness offline (no network, no TOTP):",
+    "    ./bin/ioav_acvp auto \\",
+    "        acvp_samples/mlkem_keygen_afts.req.json \\",
+    "        acvp_samples/mlkem_keygen_afts.rsp.json",
+    "",
+    "Expect the resulting .rsp.json to contain, for each tcId, an",
+    "ek field of 2368 hex chars (1184 bytes) and a dk field of 4800",
+    "hex chars (2400 bytes). End-to-end correctness is covered by",
+    "`./bin/ioav_acvp legacy` → runLegacyMlKemRoundtrip()."
+  ],
+  "vsId": 9990001,
+  "algorithm": "ML-KEM",
+  "mode": "keyGen",
+  "revision": "FIPS203",
+  "isSample": true,
+  "testGroups": [
+    {
+      "tgId": 1,
+      "parameterSet": "ML-KEM-768",
+      "testType": "AFT",
+      "tests": [
+        {
+          "tcId": 1,
+          "d": "0000000000000000000000000000000000000000000000000000000000000000",
+          "z": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "tcId": 2,
+          "d": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "z": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        },
+        {
+          "tcId": 3,
+          "d": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "z": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ]
+    }
+  ]
+}

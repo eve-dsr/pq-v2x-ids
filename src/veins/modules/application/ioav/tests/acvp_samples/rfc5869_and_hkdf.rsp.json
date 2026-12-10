@@ -1,0 +1,31 @@
+{
+  "algorithm": "KDA-HKDF",
+  "revision": "Sp800-56Cr2",
+  "testGroups": [
+    {
+      "tests": [
+        {
+          "okm": "3CB25F25FAACD57A90434F64D0362F2A2D2D0A90CF1A5A4C5DB02D56ECC4C5BF34007208D5B887185865",
+          "prk": "077709362C2E32DF0DDC3F0DC47BBA6390B6C73BB50F9C3122EC844AD7C2B3E5",
+          "tcId": 10
+        },
+        {
+          "prk": "077709362C2E32DF0DDC3F0DC47BBA6390B6C73BB50F9C3122EC844AD7C2B3E5",
+          "tcId": 11
+        }
+      ],
+      "tgId": 1
+    },
+    {
+      "tests": [
+        {
+          "okm": "C61E26B12D8926F0A00C66CE098D4EF4A1B5E9CF096D8684AF10A21586F9C59F16181909A9CA9DE5E2A3AE607CA7B6A6",
+          "prk": "37885BE567390B2072BCDCA130344FFE480D758CFB0BDD25C576775D187188F7CB4EF6BEE3BDE0E1221954711CD7BF26",
+          "tcId": 20
+        }
+      ],
+      "tgId": 2
+    }
+  ],
+  "vsId": 2002
+}

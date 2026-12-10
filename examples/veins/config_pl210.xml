@@ -1,0 +1,13 @@
+<root>
+    <!-- Path-loss sweep on the final build (revision R1, Figure propagation_pdr):
+         the default model of config.xml (SimplePathlossModel only) with the
+         exponent alpha = 2.1. -->
+    <AnalogueModels>
+        <AnalogueModel type="SimplePathlossModel" thresholding="true">
+            <parameter name="alpha" type="double" value="2.1"/>
+        </AnalogueModel>
+    </AnalogueModels>
+    <Decider type="Decider80211p">
+        <parameter name="centerFrequency" type="double" value="5.890e9"/>
+    </Decider>
+</root>

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ioav-sim
+description: Veins/OMNeT++ V2X security simulation with IOAV module
+type: application
+version: 0.1.0
+appVersion: "4.0.0"  # matches Phase 4 completion milestone

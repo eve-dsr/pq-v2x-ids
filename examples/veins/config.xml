@@ -1,0 +1,31 @@
+<root>
+    <!--
+        Default RF model for the IoAV scenario.
+
+        Restored to the simple free-space SimplePathlossModel (alpha=2.0)
+        the paper's 6-vehicle Hitec corridor was tuned against, so
+        General/Reviewer2 + all Attack/Baseline/TauSweep/Mimicry/Benign
+        configs reproduce the published behaviour without modification.
+
+        The realistic urban RF stack (TwoRayInterference + NakagamiFading
+        m=3 + SimplePathloss alpha=2.7-3.0) is scoped exclusively to the
+        WP3 sensitivity sweep configs (Alpha20..Alpha33) where it is the
+        independent variable.  Each Alpha config swaps in its own
+        config_alphaXX.xml override so the realistic stack is opt-in.
+
+        Rationale: the 5.99 km corridor with 21 RSUs at 300 m spacing was
+        designed for free-space propagation; substituting a realistic
+        stack as the default collapses the TLS handshake reliability
+        (the very phenomenon WP3 is designed to map honestly).  Keep
+        the baseline reproducible and let the alpha sweep tell the
+        propagation-sensitivity story.
+    -->
+    <AnalogueModels>
+        <AnalogueModel type="SimplePathlossModel" thresholding="true">
+            <parameter name="alpha" type="double" value="2.0"/>
+        </AnalogueModel>
+    </AnalogueModels>
+    <Decider type="Decider80211p">
+        <parameter name="centerFrequency" type="double" value="5.890e9"/>
+    </Decider>
+</root>

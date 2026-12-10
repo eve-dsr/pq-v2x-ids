@@ -1,0 +1,7 @@
+<launch>
+    <seed value="0"/>
+    <copy file="hitec_50v.sumocfg" type="config"/>
+    <copy file="hitec_fixed.net.xml"/>
+    <copy file="hitec_50v.rou.xml"/>
+    <copy file="hitec.poly.xml"/>
+</launch>

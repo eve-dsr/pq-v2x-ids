@@ -1,0 +1,7 @@
+<launch>
+    <copy file="hitec_20v.sumocfg" type="config"/>
+    <copy file="hitec_fixed.net.xml"/>
+    <copy file="hitec_20v.rou.xml"/>
+    <copy file="hitec.poly.xml"/>
+    <copy file="ped_hacker.rou.xml"/>
+</launch>

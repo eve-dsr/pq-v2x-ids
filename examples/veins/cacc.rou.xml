@@ -1,0 +1,19 @@
+<routes>
+    <vType id="cacc_car" vClass="passenger"
+           accel="2.5" decel="4.5"
+           sigma="0.0" length="5"
+           minGap="2.5" maxSpeed="30"
+           color="0,255,0" guiShape="passenger">
+        <param key="has.rerouting.device" value="true"/>
+        <param key="device.rerouting.period" value="1"/>
+    </vType>
+
+    <!-- Flow spawns on the on-ramp, drives through Mindspace Road, exits via 687564589 -->
+    <flow id="cacc_flow" type="cacc_car"
+          begin="0" end="200"
+          number="400"
+          departPos="base"
+          departSpeed="max">
+        <route edges="563529507-AddedOnRampEdge 563529507 1310173481 1310173480 687564589"/>
+    </flow>
+</routes>

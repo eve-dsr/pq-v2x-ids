@@ -1,0 +1,25 @@
+{
+  "algorithm": "ECDSA",
+  "mode": "sigVer",
+  "revision": "1.0",
+  "testGroups": [
+    {
+      "tests": [
+        {
+          "tcId": 1100,
+          "testPassed": true
+        },
+        {
+          "tcId": 1101,
+          "testPassed": true
+        },
+        {
+          "tcId": 9999,
+          "testPassed": false
+        }
+      ],
+      "tgId": 1
+    }
+  ],
+  "vsId": 4004
+}

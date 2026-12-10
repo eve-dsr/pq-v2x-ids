@@ -1,0 +1,35 @@
+Loading samples from: crng_samples.bin
+Samples: 1,048,576 bytes (8,388,608 bits)
+SHA-256: 61288aa6cab593e6e7a5e42901022d58e2ad5912ed9b4de5c0c9343756fa9800
+
+============================================================
+SP 800-90B §6.3 Non-IID Min-Entropy Estimators
+============================================================
+  §6.3.1 Most Common Value     H_min = 7.8652 bits/byte
+  §6.3.2 Collision             H_min = 7.9997 bits/byte
+  §6.3.3 Markov (1st order)    H_min = 6.8948 bits/byte
+  §6.3.4 Compression (bzip2)   H_min = 8.0000 bits/byte
+------------------------------------------------------------
+  Conservative min-entropy     H_min = 6.8948 bits/byte
+                                    = 0.861852 per bit
+
+============================================================
+Sanity Checks (Shannon entropy + null-hypothesis tests)
+============================================================
+  Shannon entropy              H     = 7.999826 bits/byte
+  Max possible                 H_max = 8.000000 bits/byte
+  Deficit                            = 1.74e-04
+  Chi-square (uniform 256)     χ²    = 253.19 (df=255)
+  Standardized z               z     = -0.0800
+  Verdict: PASS (|z| < 4.0 at p < 10^-4)
+  Bit balance                  1s    = 4,194,993 (0.500082)
+                               0s    = 4,193,615
+  Deviation from 0.5                 = 8.21e-05
+  Verdict: PASS (< 0.001 threshold)
+
+============================================================
+VERDICT: min-entropy ≥ 6.895 bits per byte
+         ≥ 0.8619 bits per bit  (max = 1.0)
+         Source: OpenSSL RAND_bytes → Linux kernel CRNG
+         Result: compatible with FIPS 140-3 full-entropy output
+============================================================

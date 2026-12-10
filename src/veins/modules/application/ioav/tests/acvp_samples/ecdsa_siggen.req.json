@@ -1,0 +1,17 @@
+{
+  "vsId": 3003,
+  "algorithm": "ECDSA",
+  "mode": "sigGen",
+  "revision": "1.0",
+  "testGroups": [
+    {
+      "tgId": 1,
+      "curve": "P-256",
+      "hashAlg": "SHA2-256",
+      "tests": [
+        { "tcId": 100, "message": "414356502074657374" },
+        { "tcId": 101, "message": "deadbeefcafebabe" }
+      ]
+    }
+  ]
+}
