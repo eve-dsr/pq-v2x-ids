@@ -72,7 +72,9 @@ env:
   #  - pentest_attack_vectors.cc  +2 (hybrid downgrade, ML poisoning)
   # End of Phase 6: 356 cases / 58185 assertions.
   # Pentest: 27 cases. Gate set to 355 with 1-case headroom.
-  MIN_TEST_CASES: 355
+  #
+  # Revision (final build): 403 cases / 60251 assertions.
+  MIN_TEST_CASES: 403
   LIBOQS_VERSION: "0.16.0"
   LIBOQS_PREFIX: ${{ github.workspace }}/liboqs-install
 
@@ -134,8 +136,9 @@ jobs:
       - name: Enforce minimum test case count
         working-directory: src/veins/modules/application/ioav/tests
         run: |
+          # Catch2 ends the listing with "N test cases" and a blank line.
           count=$(./bin/ioav_tests --list-tests 2>/dev/null \
-                  | tail -n 1 | awk '{print $1}')
+                  | grep -oE '^[0-9]+ test cases' | awk '{print $1}')
           echo "Detected $count test cases (minimum $MIN_TEST_CASES)"
           if [ -z "$count" ] || [ "$count" -lt "$MIN_TEST_CASES" ]; then
             echo "::error::Expected at least $MIN_TEST_CASES test cases, got $count"

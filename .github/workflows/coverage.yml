@@ -78,7 +78,7 @@ jobs:
           make clean
           make -j"$(nproc)" \
             LIBOQS_PREFIX="$LIBOQS_PREFIX" \
-            OPT="-O0 -g --coverage -fno-inline"
+            OPT="-O0 -g --coverage -fprofile-update=atomic -fno-inline"
 
       - name: Run tests
         working-directory: src/veins/modules/application/ioav/tests
