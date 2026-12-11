@@ -1,5 +1,7 @@
 # Post-Quantum Hybrid Key Establishment and Semantic Intrusion Detection for V2X Communications
 
+[![Dataset DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25089869.svg)](https://doi.org/10.5281/zenodo.25089869)
+
 Simulator code, configurations and analysis scripts for the manuscript of the same title
 (A. Sandeep, H. Kurunathan, R. Reddy, K. Makkithaya, R. Mahadeva; manuscript under review).
 
@@ -15,7 +17,7 @@ The framework runs in Veins (OMNeT++ 6.0.3 + SUMO 1.15) and combines
 
 **Dataset:** the simulation results (per-RSU SQLite logs of every received BSM with
 ground-truth labels and IDS decisions, scalar results, run logs) are on Zenodo:
-DOI to be added here once the Zenodo record is published.
+[doi.org/10.5281/zenodo.25089869](https://doi.org/10.5281/zenodo.25089869).
 
 ## Repository layout
 
@@ -114,4 +116,8 @@ The dataset on Zenodo is released under CC BY 4.0.
 ## Citation
 
 If you use this code or the dataset, please cite the manuscript (the reference will be added
-on publication) and the dataset DOI above.
+on publication) and the dataset:
+
+> A. Sandeep, H. Kurunathan, R. Reddy, K. Makkithaya, R. Mahadeva. *Simulation dataset: Post-Quantum Hybrid
+> Key Establishment and Semantic Intrusion Detection for V2X Communications* (version 1.0). Zenodo, 2026.
+> https://doi.org/10.5281/zenodo.25089869

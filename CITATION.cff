@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the article (reference to be added on publication) and the dataset."
+message: "If you use this software, please cite the article (reference to be added on publication) and the dataset (doi:10.5281/zenodo.25089869)."
 type: software
 title: "Post-Quantum Hybrid Key Establishment and Semantic Intrusion Detection for V2X Communications: simulator code"
 authors:
@@ -29,3 +29,29 @@ keywords:
   - Veins
   - OMNeT++
   - SUMO
+references:
+  - type: data
+    title: "Simulation dataset: Post-Quantum Hybrid Key Establishment and Semantic Intrusion Detection for V2X Communications"
+    authors:
+      - given-names: Akula
+        family-names: Sandeep
+        affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
+      - given-names: Harrison
+        family-names: Kurunathan
+        affiliation: "CISTER Research Centre, ISEP, Polytechnic of Porto, Porto, Portugal"
+      - given-names: Radha
+        family-names: Reddy
+        affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
+      - given-names: Krishnamoorthi
+        family-names: Makkithaya
+        affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
+      - given-names: Rajesh
+        family-names: Mahadeva
+        affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
+    doi: "10.5281/zenodo.25089869"
+    url: "https://doi.org/10.5281/zenodo.25089869"
+    version: "1.0"
+    year: 2026
+    publisher:
+      name: Zenodo
+    license: CC-BY-4.0
