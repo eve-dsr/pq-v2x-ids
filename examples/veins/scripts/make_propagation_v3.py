@@ -106,45 +106,48 @@ for name, rows in (("propagation_v3_numbers.csv", summ), ("propagation_v3_runs.c
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader(); w.writerows(rows)
 
-# ---------------------------------------------------------------- figure (old Fig 12 style, two panels)
+# ---------------------------------------------------------------- figure (two panels)
+# The tested exponents are unevenly spaced (five of nine lie in 2.0-2.1), so they are
+# drawn at evenly spaced positions with one labelled tick each (axis not to scale).
 plt.rcParams.update({"font.size": 10, "axes.grid": True, "grid.alpha": 0.3, "grid.linestyle": "--"})
 al = [s["alpha"] for s in summ]
+pos = list(range(len(summ)))
+ticklabels = [f"{a:g}" if "." in f"{a:g}" else f"{a:g}.0" for a in al]
+xlab = r"Path-loss exponent $\alpha$ (tested values, evenly spaced)"
 fig, (axA, axB) = plt.subplots(1, 2, figsize=(9.6, 3.7))
-axA.errorbar(al, [s["reach"] for s in summ], yerr=[s["reach_ci"] for s in summ], marker="o", ms=5, lw=1.8,
+axA.errorbar(pos, [s["reach"] for s in summ], yerr=[s["reach_ci"] for s in summ], marker="o", ms=5, lw=1.8,
              color="#2e7d32", ecolor="#2e7d32", capsize=4, capthick=1.2)
 axA.axhline(21, color="grey", ls=":", lw=1.0)
-axA.text(3.3, 21.4, "21 RSUs", fontsize=8, color="grey", ha="right")
-axA.set_xlabel(r"Path-loss exponent $\alpha$")
+axA.text(pos[-1] + 0.3, 21.4, "21 RSUs", fontsize=8, color="grey", ha="right")
 axA.set_ylabel("RSUs reached per beacon")
 axA.set_title("(a) Radio reach of a vehicle's beacon", fontsize=10)
-axA.set_ylim(-0.5, 23); axA.set_xlim(1.95, 3.35)
+axA.set_ylim(-0.5, 23)
 
-axB.errorbar(al, [s["enrolled"] / 6 for s in summ], yerr=[s["enrolled_ci"] / 6 for s in summ], marker="o", ms=5,
+axB.errorbar(pos, [s["enrolled"] / 6 for s in summ], yerr=[s["enrolled_ci"] / 6 for s in summ], marker="o", ms=5,
              lw=1.8, color="#2e7d32", ecolor="#2e7d32", capsize=4, capthick=1.2, label="vehicles enrolled (of 6)")
-dsel = [s for s in summ if s["runs_sending"] > 0]
-axB.errorbar([s["alpha"] for s in dsel], [s["delivered"] for s in dsel], yerr=[s["delivered_ci"] for s in dsel],
+dsel = [(p, s) for p, s in zip(pos, summ) if s["runs_sending"] > 0]
+axB.errorbar([p for p, _ in dsel], [s["delivered"] for _, s in dsel], yerr=[s["delivered_ci"] for _, s in dsel],
              marker="s", ms=5, lw=1.8,
              ls="--", color="#2c7fb8", ecolor="#2c7fb8", capsize=4, capthick=1.2,
              label="secured BSMs received by an RSU\n(runs in which BSMs were sent)")
-axB.set_xlabel(r"Path-loss exponent $\alpha$")
+for p, s_ in zip(pos, summ):                      # runs (of 20) with at least one enrolled vehicle
+    y = s_["enrolled"] / 6
+    if 0 < y < 0.99:                               # clear of the error bar: up and to the right
+        off, ha = ((7, 14) if y < 0.2 else (7, 5)), "left"
+    else:
+        off, ha = ((0, 9) if y < 0.5 else (0, -15)), "center"
+    axB.annotate(f"{s_['runs_any_enrolled']}/{s_['runs']}", (p, y), textcoords="offset points",
+                 xytext=off, ha=ha, fontsize=7, color="#2e7d32")
 axB.set_ylabel("Share")
 axB.set_title("(b) Enrollment and secured-BSM delivery", fontsize=10)
-axB.set_ylim(-0.03, 1.08); axB.set_xlim(1.95, 3.35)
-axB.legend(fontsize=8, loc="upper right")
-ins = axB.inset_axes([0.40, 0.20, 0.56, 0.45])          # zoom on the enrollment cliff
-zsel = [s for s in summ if s["alpha"] <= 2.11]
-ins.errorbar([s["alpha"] for s in zsel], [s["enrolled"] / 6 for s in zsel], yerr=[s["enrolled_ci"] / 6 for s in zsel],
-             marker="o", ms=4, lw=1.5, color="#2e7d32", ecolor="#2e7d32", capsize=3)
-zd = [s for s in zsel if s["runs_sending"] > 0]
-ins.errorbar([s["alpha"] for s in zd], [s["delivered"] for s in zd], yerr=[s["delivered_ci"] for s in zd],
-             marker="s", ms=4, lw=1.5, ls="--", color="#2c7fb8", ecolor="#2c7fb8", capsize=3)
-for s_ in zsel:
-    ins.annotate(f"{s_['runs_any_enrolled']}/{s_['runs']}", (s_["alpha"], s_["enrolled"] / 6),
-                 textcoords="offset points", xytext=(4, -11), fontsize=6.5, color="#2e7d32")
-ins.set_xlim(1.99, 2.11); ins.set_ylim(-0.08, 1.12)
-ins.set_xticks([2.0, 2.025, 2.05, 2.075, 2.1]); ins.tick_params(labelsize=7)
-ins.set_title(r"zoom: $\alpha$ = 2.0--2.1 (runs with any vehicle enrolled)", fontsize=7)
-ins.grid(True, alpha=0.3, ls="--")
+axB.set_ylim(-0.05, 1.12)
+axB.legend(fontsize=8, loc="center right", title="labels: runs with any vehicle enrolled",
+           title_fontsize=7)
+for ax in (axA, axB):
+    ax.set_xticks(pos)
+    ax.set_xticklabels(ticklabels, fontsize=8.5)
+    ax.set_xlim(-0.5, pos[-1] + 0.5)
+    ax.set_xlabel(xlab)
 fig.suptitle("Path-loss sensitivity, six vehicles (20 runs per exponent; 95% CI)", fontsize=10.5, y=1.0)
 fig.tight_layout()
 fig.savefig(OUT / "propagation_pdr.pdf", bbox_inches="tight")
